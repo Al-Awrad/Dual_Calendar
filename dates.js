@@ -10,9 +10,9 @@ const localDate=n=>{
 const localDay=now=>dayNo(now.getFullYear(),now.getMonth(),now.getDate());
 const monthNames=['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Thani','Rajab','Sha’ban','Ramadan','Shawwal','Dhu al-Qadah','Dhu al-Hijjah'];
 const lower=dayNo(1937,2,14), upper=dayNo(2077,10,16);
-const civilFmt=(n,opts)=>civil(n).toLocaleDateString('en-US',{timeZone:'UTC',...opts});
+const civilFmt=(n,opts)=>civil(n).toLocaleDateString(locale(),{timeZone:'UTC',...opts});
 const shortDate=n=>civilFmt(n,{day:'numeric',month:'short'});
-const hijriText=h=>h.day+' '+monthNames[h.month]+' '+h.year+' AH';
+const hijriText=h=>num(h.day)+' '+monthAH(h);
 const keyOf=h=>h.year*12+h.month;
 const iso=n=>civil(n).toISOString().slice(0,10);
 const monthOf=n=>civil(n).getUTCFullYear()*12+civil(n).getUTCMonth();

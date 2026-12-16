@@ -12,12 +12,13 @@ let manual=pref('manual')||'18:00';
 let lastFix=0;
 let point,geoState='idle',sunset=null,solarDay,zone,geoTicket=0;
 let today=localDay(new Date()),evening=false,follow=true,n=today,view,serial=0;
-const timeFmt=d=>new Date(Math.round(+d/60000)*60000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-const offsetText=()=>offset===0?'':offset>0?' · +1 day':' · −1 day';
+const timeFmt=d=>new Date(Math.round(+d/60000)*60000).toLocaleTimeString(locale(),{hour:'numeric',minute:'2-digit'});
+const offsetText=()=>offset===0?'':offset>0?tr(' · +1 day',' · إضافة يوم'):tr(' · −1 day',' · طرح يوم');
 function setTheme(dark){
     document.documentElement.classList.toggle('dark',dark);
     $('theme').textContent=dark?'☀︎':'☾';
-    $('theme').title=dark?'Light mode':'Dark mode';
+    $('theme').title=dark?tr('Light mode','الوضع الفاتح'):tr('Dark mode','الوضع الداكن');
+    $('theme').setAttribute('aria-label',$('theme').title);
 }
 setTheme(pref('theme')?pref('theme')==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
 $('theme').onclick=()=>{
@@ -54,17 +55,17 @@ function calculateSunset(){
     }
 }
 function geoLabel(){
-    if(geoState==='busy')return 'Finding your location…';
-    if(geoState==='failed')return 'Location unavailable. Allow access or enter sunset manually.';
-    if(point)return 'Using your location · '+zone.replaceAll('_',' ');
-    return 'Allow location to use your local sunset.';
+    if(geoState==='busy')return tr('Finding your location…','جارٍ تحديد موقعك…');
+    if(geoState==='failed')return tr('Location unavailable. Allow access or enter sunset manually.','تعذّر تحديد موقعك. اسمح بالوصول إليه أو أدخل وقت الغروب يدويًا.');
+    if(point)return tr('Using your location · ','حسب موقعك · ')+localZoneName();
+    return tr('Allow location to use your local sunset.','اسمح بالوصول إلى موقعك لتحديد وقت الغروب.');
 }
 function updateLocation(){
     $('geo').textContent=geoLabel();
     $('locate').disabled=geoState==='busy';
-    $('location').textContent=boundary==='midnight'?'Civil date · Midnight':
-        sunset?'☀︎  '+(boundary==='manual'?'Manual sunset':'Local sunset')+' · '+timeFmt(sunset):
-        geoState==='busy'?'Finding sunset…':point?'No sunset today · Midnight fallback':'Set local sunset · Using midnight';
+    $('location').textContent=boundary==='midnight'?tr('Civil date · Midnight','التاريخ المدني · منتصف الليل'):
+        sunset?'☀︎  '+(boundary==='manual'?tr('Manual sunset','وقت الغروب المحدد يدويًا'):tr('Local sunset','الغروب في موقعك'))+' · '+timeFmt(sunset):
+        geoState==='busy'?tr('Finding sunset…','جارٍ تحديد وقت الغروب…'):point?tr('No sunset today · Midnight fallback','لا تغرب الشمس اليوم · يبدأ اليوم عند منتصف الليل'):tr('Set local sunset · Using midnight','حدّد وقت الغروب · يُستخدم منتصف الليل حاليًا');
 }
 function locate(){
     const ticket=++geoTicket;
@@ -95,7 +96,7 @@ function tick(){
     }
     if((moved||newDay)&&boundary==='auto'&&geoState!=='busy')locate();
 }
-const events=(day,h)=>[...getGregorianEvents(localDate(day)),...getIslamicEvents(h)];
+const events=(day,h)=>[...getGregorianEvents(localDate(day)),...getIslamicEvents(h)].map(name=>arabic?eventNames[name]:name);
 function select(day,live=false){
     follow=live;
     n=clampDay(day);
@@ -127,8 +128,10 @@ function navigate(lunar,direction){
 }
 function drawPanel(id,items,h,active){
     const lunar=id==='hijri',el=$(id);
-    const label=lunar?'Hijri':'Gregorian';
-    const title=lunar?monthNames[h.month]+' '+h.year+' AH':monthTitle(monthOf(n));
+    const label=lunar?tr('Hijri','الهجري'):tr('Gregorian','الميلادي');
+    const previous=tr('Previous '+label+' month','الشهر '+label+' السابق');
+    const next=tr('Next '+label+' month','الشهر '+label+' التالي');
+    const title=lunar?monthAH(h):monthTitle(monthOf(n));
     const fragment=document.createDocumentFragment();
     const start=civil(items[0].n-offset).getUTCDay();
     items.forEach((item,index)=>{
@@ -143,13 +146,15 @@ function drawPanel(id,items,h,active){
         const titles=events(day,item);
         button.title=[civilFmt(day,{dateStyle:'full'}),hijriText(item),...titles].join(' · ');
         button.setAttribute('aria-label',button.title);
-        button.innerHTML=(lunar?item.day:d.getUTCDate())+'<span class="sub">'+(lunar?shortDate(day):item.day+' '+['Muh','Saf','Rab I','Rab II','Jum I','Jum II','Raj','Sha','Ram','Shaw','Qad','Hij'][item.month])+'</span>'+(titles.length?'<i></i>':'');
+        const shortMonths=['Muh','Saf','Rab I','Rab II','Jum I','Jum II','Raj','Sha','Ram','Shaw','Qad','Hij'];
+        const secondary=lunar?shortDate(day):num(item.day)+' '+tr(shortMonths[item.month],hijriName(item.month));
+        button.innerHTML=num(lunar?item.day:d.getUTCDate())+'<span class="sub">'+secondary+'</span>'+(titles.length?'<i></i>':'');
         button.disabled=day!==clampDay(day);
         button.onclick=()=>select(day);
         fragment.append(button);
     });
-    el.innerHTML='<div class="heading"><button class="arrow" aria-label="Previous '+label+' month">‹</button><div><small>'+label+'</small><h3>'+title+'</h3></div><button class="arrow" aria-label="Next '+label+' month">›</button></div><div class="week">'+
-        ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>'<span>'+w+'</span>').join('')+'</div><div class="grid"></div>';
+    el.innerHTML='<div class="heading"><button class="arrow" aria-label="'+previous+'">‹</button><div><small>'+label+'</small><h3>'+title+'</h3></div><button class="arrow" aria-label="'+next+'">›</button></div><div class="week">'+
+        tr(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']).map(w=>'<span>'+w+'</span>').join('')+'</div><div class="grid"></div>';
     el.querySelector('.grid').append(fragment);
     el.querySelectorAll('.arrow').forEach((button,i)=>button.onclick=()=>navigate(lunar,i?1:-1));
 }
@@ -159,9 +164,9 @@ function drawEvents(h){
     const current=events(n,h);
     if(current.length)el.textContent=current.join(' · ');
     else{
-        el.textContent='Upcoming this month';
+        el.textContent=tr('Upcoming this month','المناسبات القادمة هذا الشهر');
         const upcoming=view.gregorian.filter(v=>v.n-offset>n&&events(v.n-offset,v).length).slice(0,3);
-        if(!upcoming.length)el.textContent='No special occasions on this date.';
+        if(!upcoming.length)el.textContent=tr('No special occasions on this date.','لا توجد مناسبات خاصة في هذا التاريخ.');
         for(const v of upcoming){
             const day=v.n-offset,b=document.createElement('button');
             b.textContent=shortDate(day)+' · '+events(day,v).join(' · ');
@@ -170,23 +175,23 @@ function drawEvents(h){
         }
     }
 }
-function showRange(){$('warning').textContent='Calendar coverage runs from 14 March 1937 to 16 November 2077.'}
+function showRange(){$('warning').textContent=tr('Calendar coverage runs from 14 March 1937 to 16 November 2077.','يغطي التقويم الفترة من ١٤ مارس ١٩٣٧ إلى ١٦ نوفمبر ٢٠٧٧.')}
 function showError(){
-    $('warning').textContent='Could not verify matching dates. Refresh dates to retry.';
+    $('warning').textContent=tr('Could not verify matching dates. Refresh dates to retry.','تعذّر التحقّق من تطابق التاريخين. حدّث التواريخ للمحاولة مجددًا.');
 }
 async function render(){
     const ticket=++serial;
     const after=follow&&evening;
     const focus=document.activeElement, container=focus.closest('.panel');
     const restore=container&&focus.matches('button')?[container,focus.getAttribute('aria-label')]:null;
-    $('mode').textContent=follow?'Today':'Selected date';
+    $('mode').textContent=follow?tr('Today','اليوم'):tr('Selected date','التاريخ المختار');
     $('weekday').textContent=civilFmt(n,{weekday:'long'});
     $('civil').textContent=civilFmt(n,{day:'numeric',month:'long',year:'numeric'});
-    $('period').textContent=after?'After sunset':follow&&sunset?'Before sunset':follow?'Civil date':'Daytime date';
-    $('lunar').textContent='Checking…';
-    $('source').textContent='Saudi calendar'+offsetText();
+    $('period').textContent=after?tr('After sunset','بعد الغروب'):follow&&sunset?tr('Before sunset','قبل الغروب'):follow?tr('Civil date','التاريخ المدني'):tr('Daytime date','التاريخ نهارًا');
+    $('lunar').textContent=tr('Checking…','جارٍ التحقق…');
+    $('source').textContent=tr('Saudi calendar','التقويم السعودي')+offsetText();
     $('warning').textContent='';
-    $('explain').textContent=after?'After sunset, the highlighted Hijri day pairs with tomorrow’s daylight.':'Choose a date in either calendar to see its daytime equivalent.';
+    $('explain').textContent=after?tr('After sunset, the highlighted Hijri day pairs with tomorrow’s daylight.','بعد الغروب يبدأ اليوم الهجري المميّز في التقويم، ويوافق نهار الغد.'):tr('Choose a date in either calendar to see its daytime equivalent.','اختر تاريخًا في أحد التقويمين لعرض التاريخ المقابل له نهارًا.');
     $('ramadan').disabled=true;
     document.querySelector('.pair').inert=true;
     $('occasions').textContent='';
@@ -199,16 +204,16 @@ async function render(){
         const {selected:h,quality}=view;
         $('lunar').textContent=hijriText(h);
         if(quality!=='live'){
-            $('source').textContent=(quality==='estimate'?'Umm al-Qura estimate':'Cached Saudi date')+offsetText();
-            $('warning').textContent='Live calendar data unavailable. Dates may differ from local announcements. Retrying automatically.';
+            $('source').textContent=(quality==='estimate'?tr('Umm al-Qura estimate','تقدير وفق تقويم أم القرى'):tr('Cached Saudi date','تاريخ سعودي محفوظ مؤقتًا'))+offsetText();
+            $('warning').textContent=tr('Live calendar data unavailable. Dates may differ from local announcements. Retrying automatically.','تعذّر جلب بيانات التقويم المحدّثة. قد تختلف التواريخ عن الإعلانات المحلية. ستُعاد المحاولة تلقائيًا.');
         }
         drawPanel('gregorian',view.gregorian,h,n);
         drawPanel('hijri',view.hijri,h,n+Number(after));
         drawEvents(h);
     }catch(e){
         if(ticket!==serial)return;
-        $('lunar').textContent='Unavailable';
-        $('source').textContent='Hijri date';
+        $('lunar').textContent=tr('Unavailable','غير متاح');
+        $('source').textContent=tr('Hijri date','التاريخ الهجري');
         $('gregorian').replaceChildren();$('hijri').replaceChildren();
         if(e instanceof RangeError)showRange();else showError();
     }finally{
@@ -231,22 +236,37 @@ $('ramadan').onclick=async()=>{
         if(ticket===serial)jumpHijri((h.year+Number(h.month>=8))*12+8,1);
     }catch{if(ticket===serial)showError()}
 };
-$('jump').onclick=()=>{$('dateInput').value=iso(n);$('picker').showModal()};
+$('jump').onclick=()=>{
+    if(arabic)populateDate(civil(n));
+    else $('dateInput').value=iso(n);
+    $('picker').showModal();
+};
+$('year').onchange=$('month').onchange=()=>populateDays(+$('day').value);
 $('back').onclick=()=>$('picker').close();
-$('picker').querySelector('form').onsubmit=()=>select($('dateInput').valueAsNumber/DAY);
+$('picker').querySelector('form').onsubmit=event=>{
+    const target=arabic?dayNo(+$('year').value,+$('month').value,+$('day').value):$('dateInput').valueAsNumber/DAY;
+    if(target!==clampDay(target)){
+        event.preventDefault();
+        $('pickerError').textContent='اختر تاريخًا من ١٤ مارس ١٩٣٧ إلى ١٦ نوفمبر ٢٠٧٧.';
+        return;
+    }
+    select(target);
+};
 function updateInputs(){
-    $('manual').hidden=$('boundary').value!=='manual';
+    $('manual').hidden=arabic||$('boundary').value!=='manual';
+    $('arTime').hidden=!arabic||$('boundary').value!=='manual';
     $('manual').required=!$('manual').hidden;
 }
 $('settings').onclick=$('location').onclick=()=>{
     $('adjust').value=String(offset);$('boundary').value=boundary;$('manual').value=manual;
+    if(arabic)populateTime(manual);
     updateInputs();updateLocation();$('options').showModal();
 };
 $('locate').onclick=()=>{$('boundary').value='auto';updateInputs();locate()};
 $('boundary').onchange=updateInputs;
 $('cancel').onclick=()=>$('options').close();
 $('options').querySelector('form').onsubmit=()=>{
-    offset=Number($('adjust').value);boundary=$('boundary').value;manual=$('manual').value||'18:00';
+    offset=Number($('adjust').value);boundary=$('boundary').value;manual=arabic?['hours','minutes'].map(id=>$(id).value.padStart(2,'0')).join(':'):$('manual').value||'18:00';
     pref('offset',offset);pref('boundary',boundary);pref('manual',manual);
     calculateSunset();tick();updateLocation();render();
     if(boundary==='auto'&&!point&&geoState==='idle')locate();
@@ -260,7 +280,22 @@ document.addEventListener('visibilitychange',()=>{
         if(boundary==='auto'&&point&&Date.now()-lastFix>1800000&&geoState!=='busy')locate();
     }
 });
-tick();render();
+function setLanguage(useArabic){
+    arabic=useArabic;
+    translatePage();
+    setTheme(document.documentElement.classList.contains('dark'));
+    $('dateLabel').htmlFor=arabic?'day':'dateInput';
+    $('pickerError').textContent='';
+    $('manual').setAttribute('aria-label',tr('Sunset time','وقت الغروب'));
+    $('gregorian').replaceChildren();$('hijri').replaceChildren();
+    updateLocation();
+    render();
+}
+$('language').onclick=()=>{
+    pref('language',arabic?'en':'ar');
+    setLanguage(!arabic);
+};
+tick();setLanguage(pref('language')==='ar');
 if(boundary==='auto')locate();
 setInterval(()=>{if(!document.hidden)tick()},1000);
 setInterval(()=>{if(!document.hidden&&[...cached.values()].some(e=>e.expires<=Date.now()))render()},300000);

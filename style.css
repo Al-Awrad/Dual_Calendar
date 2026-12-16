@@ -81,3 +81,52 @@ h1{font-size:26px}.brand svg{width:32px}
 @media(max-width:1000px){.sub{font-size:11px}}
 @media(max-width:440px){.sub{font-size:10px;letter-spacing:-.3px}.day i{top:4px;right:3%}}
 @media(max-width:360px){nav button{padding:9px 6px;font-size:12px}.sub{font-size:9px}}
+
+/* The artwork follows the Gregorian and Hijri panels in either direction. */
+[dir=rtl] .scene,[dir=rtl] .dates{transform:scaleX(-1)}
+[dir=rtl] body,[dir=rtl] button,[dir=rtl] select{font-family:"Segoe UI",Tahoma,sans-serif}
+[dir=rtl] :is(h1,h2,h3){font-family:Tahoma,"Segoe UI",sans-serif;font-weight:500;letter-spacing:normal}
+[dir=rtl] :is(small,.week,.sub){letter-spacing:normal}
+[dir=rtl] .week{font-size:14px}
+[dir=rtl] .dates small{font-size:15px}
+[dir=rtl] .heading small{font-size:14px}
+[dir=rtl] #explain{margin-inline-start:auto;margin-left:0}
+[dir=rtl] #occasions button,[dir=rtl] #location{text-align:start}
+[dir=rtl] .day i{right:auto;left:7%}
+[dir=rtl] .day{font-size:19px}
+[dir=rtl] .sub{font-size:12px;line-height:1.4;text-wrap:balance}
+[dir=rtl] .arrow{font-family:Arial,sans-serif;direction:rtl}
+#language{color:var(--accent)}
+.choices{display:flex;align-items:center;gap:8px}
+.choices label{flex:1;min-width:0}
+.choices label:nth-child(2){flex:1.35}
+.choices select{padding:10px 5px;min-width:0}
+#pickerError{color:var(--rust)}
+@media(max-width:1000px){
+    [dir=rtl] .sub{font-size:11px}
+    [dir=rtl] .week{font-size:12px}
+    nav{gap:6px}nav button{padding:10px 11px}
+}
+@media(max-width:760px){
+    [dir=rtl] #explain{margin:0}
+    [dir=rtl] .dates small{font-size:12px}
+    [dir=rtl] .dates h2{line-height:1.5}
+    nav button{padding:9px 6px}
+}
+@media(max-width:470px){
+    nav{flex-wrap:wrap;gap:5px}
+    nav button{font-size:12px;padding:8px 4px;min-height:39px}
+    [dir=rtl] .week{font-size:11px}
+    [dir=rtl] .sub{font-size:10px}
+    [dir=rtl] .day i{left:2px}
+    [dir=rtl] .day{font-size:17px}
+    [dir=rtl] .dates h2{font-size:17px}
+}
+@media(max-width:365px){
+    nav button{font-size:11px;padding-inline:2px}
+    [dir=rtl] .week{font-size:10px}
+}
+@media(max-width:760px){
+    .moon{right:auto}
+    [dir=rtl] .dates span{display:block;max-width:88%;margin:auto}
+}
