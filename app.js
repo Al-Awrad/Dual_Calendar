@@ -295,7 +295,18 @@ $('language').onclick=()=>{
     pref('language',arabic?'en':'ar');
     setLanguage(!arabic);
 };
-tick();setLanguage(pref('language')==='ar');
+// A shared language link sets the preference once. Subsequent reloads
+// respect any changes the visitor makes with the language button.
+function initialLanguage(){
+    const url=new URL(location.href);
+    const requested=url.searchParams.get('lang');
+    if(requested!=='ar'&&requested!=='en')return pref('language')==='ar';
+    pref('language',requested);
+    url.searchParams.delete('lang');
+    try{history.replaceState(history.state,'',url.href)}catch{}
+    return requested==='ar';
+}
+tick();setLanguage(initialLanguage());
 if(boundary==='auto')locate();
 setInterval(()=>{if(!document.hidden)tick()},1000);
 setInterval(()=>{if(!document.hidden&&[...cached.values()].some(e=>e.expires<=Date.now()))render()},300000);

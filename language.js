@@ -32,7 +32,7 @@ function translatePage(){
     document.documentElement.dir=tr('ltr','rtl');
     document.title=tr('Dual Calendar · Gregorian & Hijri','التقويم المزدوج · الميلادي والهجري');
     document.querySelectorAll('[data-ar]').forEach(el=>{
-        el.dataset.en??=el.textContent;
+        if(el.dataset.en===undefined)el.dataset.en=el.textContent;
         el.textContent=tr(el.dataset.en,el.dataset.ar);
     });
     $('language').textContent=tr('Arabic','الإنجليزية');
