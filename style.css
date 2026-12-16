@@ -1,0 +1,83 @@
+*{box-sizing:border-box}
+:root{--bg:#f6f5ef;--paper:#fffefa;--ink:#173c40;--muted:#596b70;--edge:#dcded5;--soft:#e4efeb;--accent:#11625e;--rust:#974621;--faint:#faeee0;color-scheme:light}
+:root.dark{--bg:#0d1d21;--paper:#152a2e;--ink:#ecf4ef;--muted:#adc2c4;--edge:#31494e;--soft:#1d4546;--accent:#76d8c9;--rust:#fdba84;--faint:#493632;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",Arial,sans-serif}
+main{max-width:1240px;width:94%;margin:auto;padding:22px 0}
+header,.brand,nav,.bar,.group,.actions,.heading,.key,.events,footer{display:flex;align-items:center;gap:12px}
+header,.bar,.heading,footer{justify-content:space-between}
+header{margin-bottom:22px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:normal 30px/1.2 Georgia,serif;letter-spacing:-.025em}
+h3{font-size:24px}
+button,select,input{border:1px solid var(--edge);border-radius:11px;padding:10px 16px;background:var(--paper);color:var(--ink);font:600 14px "Segoe UI",sans-serif;cursor:pointer}
+button:hover{background:var(--soft);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45}
+#today,.primary{background:#105550;color:white;border-color:#105550}
+#today:hover,.primary:hover{background:#14736b}
+#theme,.arrow{font-size:21px;line-height:1;padding:9px;width:41px}
+.scene{position:relative;isolation:isolate;overflow:hidden;border-radius:23px;background:linear-gradient(109deg,#f2bc72,#ffe9be 35%,#efcf9b 44%,#417477 55%,#164959 70%,#0e3446)}
+.scene:before{content:'';position:absolute;inset:0 0 0 57%;background:radial-gradient(circle at 10% 26%,#fff 1px,transparent 1.6px) 0 0/129px 73px,radial-gradient(circle at 68% 70%,#fae3ad 1px,transparent 1.5px) 0 0/83px 91px;opacity:.6;z-index:-2}
+.hills{position:absolute;width:100%;height:84%;bottom:0;z-index:-1}
+.sun,.moon{position:absolute;top:19%;width:7%;aspect-ratio:1;border-radius:50%;z-index:-2}
+.sun{left:2%;background:#fff5c7;box-shadow:0 0 0 10px #fff6d533,0 0 0 22px #fff6d533,0 0 40px #fff8de}
+.moon{right:2%;box-shadow:inset 18px -8px #fff1cd;transform:rotate(-18deg)}
+.dates{display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:38px 0 74px;color:#3c3022}
+.dates>div+div{color:#fff5df}
+.dates h2{font-size:clamp(25px,3vw,40px);margin:6px 0}
+.dates span{font-size:14px}
+small,.week{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:1.65px}
+.bar{margin:16px 0}
+.bar button,footer button{background:none;color:var(--accent);font-size:13px}
+#location{border:none}
+#warning:not(:empty){background:var(--faint);color:var(--rust);border-radius:10px;padding:10px 16px;margin-bottom:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel,dialog{padding:22px 24px;background:var(--paper);border:1px solid var(--edge);border-radius:20px;box-shadow:0 5px 18px #18281f06}
+#gregorian{--color:var(--rust);--wash:var(--faint);--solid:#a84f2a}
+#hijri{--color:var(--accent);--wash:var(--soft);--solid:#11665e}
+.heading{text-align:center}
+.heading small,.sub{color:var(--color)}
+.week,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.week{text-align:center;color:var(--muted);margin:20px 0 8px;padding-bottom:10px;border-bottom:1px solid var(--edge);letter-spacing:1px}
+.day{position:relative;background:none;border:1px solid transparent;font-size:17px;font-weight:500;padding:7px 0;line-height:1.2;font-variant-numeric:tabular-nums}
+.day:hover{background:var(--wash);border-color:var(--color)}
+.day.current{border-color:var(--color)}
+.day.active{background:var(--solid);color:white}
+.sub{display:block;font-size:12px;font-weight:500;margin-top:3px}
+.active .sub{color:#ffedcb}
+i{display:inline-block;background:#d79731;width:6px;height:6px;border-radius:50%}
+.day i{position:absolute;top:6px;right:12%}
+.active i{background:#ffdc8d}
+.key,footer,#geo,dialog p{font-size:13px;color:var(--muted)}
+.key{flex-wrap:wrap;margin:14px 4px 18px;gap:6px 20px}
+.key b{color:var(--accent)}
+#explain{margin-left:auto}
+.events{align-items:baseline;gap:24px}
+.events h3{white-space:nowrap}
+#occasions{display:flex;flex-wrap:wrap;gap:8px;color:var(--muted)}
+#occasions button{font-size:13px;background:var(--soft);color:var(--accent);text-align:left}
+footer{padding:18px 0}
+a{color:var(--accent)}
+dialog{width:min(94%,440px);color:var(--ink);max-height:90dvh}
+dialog::backdrop{background:#051e23a6}
+dialog p{margin:12px 0}
+label{display:block;margin:14px 0 5px;font-weight:600}
+select,input{width:100%}
+#manual{margin-top:8px}
+.actions{justify-content:flex-end;margin-top:20px}
+[hidden]{display:none!important}
+@media(max-width:960px){.panel{padding:16px 12px}.pair{gap:10px}.sun{left:1.5%}.moon{right:1.5%}.dates{padding:32px 0 60px}.dates span{font-size:12px}.day i{right:4%}}
+@media(max-width:760px){
+main{padding:14px 0}.pair{grid-template-columns:1fr}header,.events{align-items:start;flex-direction:column;gap:12px}header{margin-bottom:14px}
+nav{width:100%;gap:6px}nav button{padding:10px 9px;font-size:13px;flex:auto}#theme{flex:none}
+h1{font-size:26px}.brand svg{width:32px}
+.scene{background:linear-gradient(105deg,#ffd99b 30%,#ffebc5 45%,#2a6268 55%,#103c4b)}
+.sun,.moon{top:8px;width:26px;left:calc(25% - 13px);box-shadow:0 0 0 4px #fff6d555}.moon{left:calc(75% - 13px);box-shadow:inset 7px -3px #fff1cd}
+.dates{padding:41px 0 44px}.dates h2{font-size:clamp(18px,4.7vw,25px);margin:3px auto;max-width:82%}.dates span{font-size:11px}.dates small{letter-spacing:1px;font-size:10px}
+.hills{height:55%}.bar{flex-wrap:wrap;gap:4px;margin:10px 0}.group{justify-content:space-between;width:100%}#location{padding:6px 0;text-align:left}.key{font-size:12px}#explain{margin:0}
+.day i{right:7%}footer{flex-wrap:wrap}.week,.grid{gap:2px}.week{font-size:10px}.panel{padding:14px 10px}.day{font-size:16px}h3{font-size:21px}}
+
+@media(min-width:761px){.dates h2{max-width:78%;margin-inline:auto;font-size:clamp(22px,2.65vw,36px)}.dates>div:first-child{transform:translateX(3%)}.dates>div:last-child{transform:translateX(-3%)}}
+@media(max-width:1000px){.sub{font-size:11px}}
+@media(max-width:440px){.sub{font-size:10px;letter-spacing:-.3px}.day i{top:4px;right:3%}}
+@media(max-width:360px){nav button{padding:9px 6px;font-size:12px}.sub{font-size:9px}}
