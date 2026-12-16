@@ -61,4 +61,11 @@
 <script src="dates.js?v=1fee4ae14f61"></script>
 <script src="language.js?v=02cff837ee95"></script>
 <script src="app.js?v=ed082b6df7f7"></script>
+<script>
+// The default scope is this project's directory, never the whole GitHub Pages host.
+if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./revalidate.js', {updateViaCache: 'none'})
+        .catch(error => console.warn('Page revalidation unavailable', error));
+}
+</script>
 </html>
